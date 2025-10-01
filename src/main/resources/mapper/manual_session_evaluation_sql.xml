@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.SessionEvaluationDao">
+
+    <resultMap id="SessionEvaluationResultMap" type="tech.yummy.chatbot.domain.manual.entity.SessionEvaluation">
+        <id column="id" property="id" />
+        <result column="session_id" property="sessionId" />
+        <result column="user_id" property="userId" />
+        <result column="agent_id" property="agentId" />
+        <result column="score" property="score" />
+        <result column="tags" property="tags" />
+        <result column="comment" property="comment" />
+        <result column="submitted_time" property="submittedTime" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_session_evaluation (
+            session_id, user_id, agent_id, score, tags, comment, submitted_time,
+            create_time, modify_time
+        ) VALUES (
+            #{sessionId}, #{userId}, #{agentId}, #{score}, #{tags}, #{comment}, #{submittedTime},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectBySessionId" resultMap="SessionEvaluationResultMap">
+        SELECT * FROM t_session_evaluation WHERE session_id = #{sessionId}
+    </select>
+
+</mapper>

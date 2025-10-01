@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.SkillGroupDao">
+
+    <resultMap id="SkillGroupResultMap" type="tech.yummy.chatbot.domain.manual.entity.SkillGroup">
+        <id column="id" property="id" />
+        <result column="group_code" property="groupCode" />
+        <result column="group_name" property="groupName" />
+        <result column="description" property="description" />
+        <result column="routing_strategy" property="routingStrategy" />
+        <result column="max_queue_size" property="maxQueueSize" />
+        <result column="max_concurrent_session" property="maxConcurrentSession" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_skill_group (
+            group_code, group_name, description,
+            routing_strategy, max_queue_size, max_concurrent_session,
+            create_time, modify_time
+        ) VALUES (
+            #{groupCode}, #{groupName}, #{description},
+            #{routingStrategy}, #{maxQueueSize}, #{maxConcurrentSession},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE t_skill_group
+        <set>
+            <if test="groupCode != null">group_code = #{groupCode},</if>
+            <if test="groupName != null">group_name = #{groupName},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="routingStrategy != null">routing_strategy = #{routingStrategy},</if>
+            <if test="maxQueueSize != null">max_queue_size = #{maxQueueSize},</if>
+            <if test="maxConcurrentSession != null">max_concurrent_session = #{maxConcurrentSession},</if>
+            modify_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM t_skill_group WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="SkillGroupResultMap">
+        SELECT * FROM t_skill_group WHERE id = #{id}
+    </select>
+
+    <select id="selectByCode" resultMap="SkillGroupResultMap">
+        SELECT * FROM t_skill_group WHERE group_code = #{groupCode}
+    </select>
+
+    <select id="selectAll" resultMap="SkillGroupResultMap">
+        SELECT * FROM t_skill_group ORDER BY id DESC
+    </select>
+
+</mapper>

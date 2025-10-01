@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.AgentSkillGroupDao">
+
+    <resultMap id="AgentSkillGroupResultMap" type="tech.yummy.chatbot.domain.manual.entity.AgentSkillGroup">
+        <id column="id" property="id" />
+        <result column="agent_id" property="agentId" />
+        <result column="skill_group_id" property="skillGroupId" />
+        <result column="priority" property="priority" />
+        <result column="weight" property="weight" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insertBatch">
+        INSERT INTO t_agent_skill_group (
+            agent_id, skill_group_id, priority, weight,
+            create_time, modify_time
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.agentId}, #{item.skillGroupId}, #{item.priority}, #{item.weight}, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <delete id="deleteByAgentId">
+        DELETE FROM t_agent_skill_group WHERE agent_id = #{agentId}
+    </delete>
+
+    <select id="selectByAgentId" resultMap="AgentSkillGroupResultMap">
+        SELECT * FROM t_agent_skill_group WHERE agent_id = #{agentId} ORDER BY priority DESC, weight DESC
+    </select>
+
+    <select id="selectBySkillGroupId" resultMap="AgentSkillGroupResultMap">
+        SELECT * FROM t_agent_skill_group WHERE skill_group_id = #{skillGroupId}
+    </select>
+
+</mapper>

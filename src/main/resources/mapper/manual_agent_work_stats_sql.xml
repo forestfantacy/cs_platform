@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.AgentWorkStatsDao">
+
+    <resultMap id="AgentWorkStatsResultMap" type="tech.yummy.chatbot.domain.manual.entity.AgentWorkStats">
+        <id column="id" property="id" />
+        <result column="agent_id" property="agentId" />
+        <result column="stats_date" property="statsDate" />
+        <result column="online_duration_seconds" property="onlineDurationSeconds" />
+        <result column="session_count" property="sessionCount" />
+        <result column="message_count" property="messageCount" />
+        <result column="avg_response_seconds" property="avgResponseSeconds" />
+        <result column="first_response_seconds" property="firstResponseSeconds" />
+        <result column="transfer_in_count" property="transferInCount" />
+        <result column="transfer_out_count" property="transferOutCount" />
+        <result column="satisfaction_score" property="satisfactionScore" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="upsert">
+        INSERT INTO t_agent_work_stats (
+            agent_id, stats_date, online_duration_seconds,
+            session_count, message_count, avg_response_seconds,
+            first_response_seconds, transfer_in_count, transfer_out_count,
+            satisfaction_score, create_time, modify_time
+        ) VALUES (
+            #{agentId}, #{statsDate}, #{onlineDurationSeconds},
+            #{sessionCount}, #{messageCount}, #{avgResponseSeconds},
+            #{firstResponseSeconds}, #{transferInCount}, #{transferOutCount},
+            #{satisfactionScore}, NOW(), NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            online_duration_seconds = VALUES(online_duration_seconds),
+            session_count = VALUES(session_count),
+            message_count = VALUES(message_count),
+            avg_response_seconds = VALUES(avg_response_seconds),
+            first_response_seconds = VALUES(first_response_seconds),
+            transfer_in_count = VALUES(transfer_in_count),
+            transfer_out_count = VALUES(transfer_out_count),
+            satisfaction_score = VALUES(satisfaction_score),
+            modify_time = NOW()
+    </insert>
+
+    <select id="selectByAgentAndDate" resultMap="AgentWorkStatsResultMap">
+        SELECT * FROM t_agent_work_stats WHERE agent_id = #{agentId} AND stats_date = #{statsDate}
+    </select>
+
+    <select id="selectRange" resultMap="AgentWorkStatsResultMap">
+        SELECT * FROM t_agent_work_stats
+        WHERE agent_id = #{agentId}
+          AND stats_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY stats_date DESC
+    </select>
+
+</mapper>

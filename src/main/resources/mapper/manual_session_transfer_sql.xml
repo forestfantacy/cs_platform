@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.SessionTransferDao">
+
+    <resultMap id="SessionTransferResultMap" type="tech.yummy.chatbot.domain.manual.entity.SessionTransfer">
+        <id column="id" property="id" />
+        <result column="session_id" property="sessionId" />
+        <result column="from_agent_id" property="fromAgentId" />
+        <result column="to_agent_id" property="toAgentId" />
+        <result column="from_skill_group_id" property="fromSkillGroupId" />
+        <result column="to_skill_group_id" property="toSkillGroupId" />
+        <result column="transfer_reason" property="transferReason" />
+        <result column="transfer_desc" property="transferDesc" />
+        <result column="transfer_status" property="transferStatus" />
+        <result column="operator_id" property="operatorId" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_session_transfer (
+            session_id, from_agent_id, to_agent_id,
+            from_skill_group_id, to_skill_group_id,
+            transfer_reason, transfer_desc, transfer_status,
+            operator_id, create_time, modify_time
+        ) VALUES (
+            #{sessionId}, #{fromAgentId}, #{toAgentId},
+            #{fromSkillGroupId}, #{toSkillGroupId},
+            #{transferReason}, #{transferDesc}, #{transferStatus},
+            #{operatorId}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectBySessionId" resultMap="SessionTransferResultMap">
+        SELECT * FROM t_session_transfer
+        WHERE session_id = #{sessionId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="SessionTransferResultMap">
+        SELECT * FROM t_session_transfer WHERE id = #{id}
+    </select>
+
+    <update id="update">
+        UPDATE t_session_transfer
+        <set>
+            <if test="fromAgentId != null">from_agent_id = #{fromAgentId},</if>
+            <if test="toAgentId != null">to_agent_id = #{toAgentId},</if>
+            <if test="fromSkillGroupId != null">from_skill_group_id = #{fromSkillGroupId},</if>
+            <if test="toSkillGroupId != null">to_skill_group_id = #{toSkillGroupId},</if>
+            <if test="transferReason != null">transfer_reason = #{transferReason},</if>
+            <if test="transferDesc != null">transfer_desc = #{transferDesc},</if>
+            <if test="transferStatus != null">transfer_status = #{transferStatus},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            modify_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

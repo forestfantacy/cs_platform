@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.ManualSessionDao">
+
+    <resultMap id="ManualSessionResultMap" type="tech.yummy.chatbot.domain.manual.entity.ManualSession">
+        <id column="id" property="id" />
+        <result column="session_id" property="sessionId" />
+        <result column="user_id" property="userId" />
+        <result column="agent_id" property="agentId" />
+        <result column="skill_group_id" property="skillGroupId" />
+        <result column="queue_id" property="queueId" />
+        <result column="status" property="status" />
+        <result column="priority" property="priority" />
+        <result column="queue_position" property="queuePosition" />
+        <result column="started_at" property="startedAt" />
+        <result column="accepted_at" property="acceptedAt" />
+        <result column="ended_at" property="endedAt" />
+        <result column="last_message_time" property="lastMessageTime" />
+        <result column="remark" property="remark" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_manual_session (
+            session_id, user_id, agent_id, skill_group_id,
+            queue_id, status, priority, queue_position,
+            started_at, accepted_at, ended_at, last_message_time,
+            remark, create_time, modify_time
+        ) VALUES (
+            #{sessionId}, #{userId}, #{agentId}, #{skillGroupId},
+            #{queueId}, #{status}, #{priority}, #{queuePosition},
+            #{startedAt}, #{acceptedAt}, #{endedAt}, #{lastMessageTime},
+            #{remark}, NOW(), NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            agent_id = VALUES(agent_id),
+            skill_group_id = VALUES(skill_group_id),
+            queue_id = VALUES(queue_id),
+            status = VALUES(status),
+            priority = VALUES(priority),
+            queue_position = VALUES(queue_position),
+            started_at = VALUES(started_at),
+            accepted_at = VALUES(accepted_at),
+            ended_at = VALUES(ended_at),
+            last_message_time = VALUES(last_message_time),
+            remark = VALUES(remark),
+            modify_time = NOW()
+    </insert>
+
+    <update id="update">
+        UPDATE t_manual_session
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="skillGroupId != null">skill_group_id = #{skillGroupId},</if>
+            <if test="queueId != null">queue_id = #{queueId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="priority != null">priority = #{priority},</if>
+            <if test="queuePosition != null">queue_position = #{queuePosition},</if>
+            <if test="startedAt != null">started_at = #{startedAt},</if>
+            <if test="acceptedAt != null">accepted_at = #{acceptedAt},</if>
+            <if test="endedAt != null">ended_at = #{endedAt},</if>
+            <if test="lastMessageTime != null">last_message_time = #{lastMessageTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            modify_time = NOW()
+        </set>
+        WHERE session_id = #{sessionId}
+    </update>
+
+    <select id="selectBySessionId" resultMap="ManualSessionResultMap">
+        SELECT * FROM t_manual_session WHERE session_id = #{sessionId}
+    </select>
+
+    <select id="selectActiveByAgent" resultMap="ManualSessionResultMap">
+        SELECT * FROM t_manual_session
+        WHERE agent_id = #{agentId}
+          AND status IN (0, 1)
+        ORDER BY started_at DESC
+    </select>
+
+    <select id="countActiveByAgent" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM t_manual_session
+        WHERE agent_id = #{agentId}
+          AND status IN (0, 1)
+    </select>
+
+    <select id="countActiveSessions" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM t_manual_session
+        WHERE status IN (0, 1)
+    </select>
+
+    <select id="selectHistoryByUser" resultMap="ManualSessionResultMap">
+        SELECT * FROM t_manual_session
+        WHERE user_id = #{userId}
+          <if test="startTime != null">AND started_at &gt;= #{startTime}</if>
+          <if test="endTime != null">AND started_at &lt;= #{endTime}</if>
+        ORDER BY started_at DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE t_manual_session
+        SET status = #{status},
+            accepted_at = #{acceptedAt},
+            ended_at = #{endedAt},
+            modify_time = NOW()
+        WHERE session_id = #{sessionId}
+    </update>
+
+</mapper>

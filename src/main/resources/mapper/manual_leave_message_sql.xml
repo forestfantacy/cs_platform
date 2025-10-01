@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.LeaveMessageDao">
+
+    <resultMap id="LeaveMessageResultMap" type="tech.yummy.chatbot.domain.manual.entity.LeaveMessage">
+        <id column="id" property="id" />
+        <result column="session_id" property="sessionId" />
+        <result column="user_id" property="userId" />
+        <result column="contact" property="contact" />
+        <result column="skill_group_id" property="skillGroupId" />
+        <result column="content" property="content" />
+        <result column="source" property="source" />
+        <result column="status" property="status" />
+        <result column="assign_agent_id" property="assignAgentId" />
+        <result column="reply_agent_id" property="replyAgentId" />
+        <result column="reply_content" property="replyContent" />
+        <result column="reply_time" property="replyTime" />
+        <result column="remark" property="remark" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_leave_message (
+            session_id, user_id, contact, skill_group_id,
+            content, source, status, assign_agent_id,
+            reply_agent_id, reply_content, reply_time, remark,
+            create_time, modify_time
+        ) VALUES (
+            #{sessionId}, #{userId}, #{contact}, #{skillGroupId},
+            #{content}, #{source}, #{status}, #{assignAgentId},
+            #{replyAgentId}, #{replyContent}, #{replyTime}, #{remark},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE t_leave_message
+        <set>
+            <if test="sessionId != null">session_id = #{sessionId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="contact != null">contact = #{contact},</if>
+            <if test="skillGroupId != null">skill_group_id = #{skillGroupId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="assignAgentId != null">assign_agent_id = #{assignAgentId},</if>
+            <if test="replyAgentId != null">reply_agent_id = #{replyAgentId},</if>
+            <if test="replyContent != null">reply_content = #{replyContent},</if>
+            <if test="replyTime != null">reply_time = #{replyTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            modify_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultMap="LeaveMessageResultMap">
+        SELECT * FROM t_leave_message WHERE id = #{id}
+    </select>
+
+    <select id="selectByCondition" resultMap="LeaveMessageResultMap">
+        SELECT * FROM t_leave_message
+        WHERE 1 = 1
+          <if test="userId != null and userId != ''">AND user_id = #{userId}</if>
+          <if test="agentId != null">AND assign_agent_id = #{agentId}</if>
+          <if test="status != null">AND status = #{status}</if>
+          <if test="skillGroupId != null">AND skill_group_id = #{skillGroupId}</if>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

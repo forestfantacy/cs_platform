@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.ManualMessageDao">
+
+    <resultMap id="ManualMessageResultMap" type="tech.yummy.chatbot.domain.manual.entity.ManualMessage">
+        <id column="id" property="id" />
+        <result column="session_id" property="sessionId" />
+        <result column="message_id" property="messageId" />
+        <result column="sequence" property="sequence" />
+        <result column="sender_type" property="senderType" />
+        <result column="sender_id" property="senderId" />
+        <result column="content" property="content" />
+        <result column="message_type" property="messageType" />
+        <result column="status" property="status" />
+        <result column="sent_time" property="sentTime" />
+        <result column="extra_data" property="extraData" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_manual_message (
+            session_id, message_id, sequence,
+            sender_type, sender_id, content,
+            message_type, status, sent_time,
+            extra_data, create_time, modify_time
+        ) VALUES (
+            #{sessionId}, #{messageId}, #{sequence},
+            #{senderType}, #{senderId}, #{content},
+            #{messageType}, #{status}, #{sentTime},
+            #{extraData}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectByMessageId" resultMap="ManualMessageResultMap">
+        SELECT * FROM t_manual_message WHERE message_id = #{messageId}
+    </select>
+
+    <select id="selectMaxSequence" resultType="java.lang.Long">
+        SELECT MAX(sequence) FROM t_manual_message WHERE session_id = #{sessionId}
+    </select>
+
+    <select id="selectBySessionId" resultMap="ManualMessageResultMap">
+        SELECT * FROM t_manual_message
+        WHERE session_id = #{sessionId}
+        ORDER BY sequence DESC
+        <if test="limit != null">LIMIT #{limit}</if>
+    </select>
+
+    <select id="searchByKeyword" resultMap="ManualMessageResultMap">
+        SELECT * FROM t_manual_message
+        WHERE session_id = #{sessionId}
+          AND content LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY sequence DESC
+        <if test="limit != null">LIMIT #{limit}</if>
+    </select>
+
+    <select id="selectParticipants" resultType="java.lang.String">
+        SELECT DISTINCT sender_id FROM t_manual_message WHERE session_id = #{sessionId}
+    </select>
+
+</mapper>

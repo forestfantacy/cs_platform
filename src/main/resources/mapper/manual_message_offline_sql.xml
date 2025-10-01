@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.MessageOfflineDao">
+
+    <resultMap id="MessageOfflineResultMap" type="tech.yummy.chatbot.domain.manual.entity.MessageOffline">
+        <id column="id" property="id" />
+        <result column="session_id" property="sessionId" />
+        <result column="user_id" property="userId" />
+        <result column="agent_id" property="agentId" />
+        <result column="message_id" property="messageId" />
+        <result column="content" property="content" />
+        <result column="message_type" property="messageType" />
+        <result column="status" property="status" />
+        <result column="retry_times" property="retryTimes" />
+        <result column="next_retry_time" property="nextRetryTime" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_message_offline (
+            session_id, user_id, agent_id,
+            message_id, content, message_type,
+            status, retry_times, next_retry_time,
+            create_time, modify_time
+        ) VALUES (
+            #{sessionId}, #{userId}, #{agentId},
+            #{messageId}, #{content}, #{messageType},
+            #{status}, #{retryTimes}, #{nextRetryTime},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE t_message_offline
+        SET status = #{status},
+            retry_times = #{retryTimes},
+            modify_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectPendingByAgent" resultMap="MessageOfflineResultMap">
+        SELECT * FROM t_message_offline
+        WHERE agent_id = #{agentId}
+          AND status = 0
+        ORDER BY create_time ASC
+        <if test="limit != null">LIMIT #{limit}</if>
+    </select>
+
+    <select id="selectById" resultMap="MessageOfflineResultMap">
+        SELECT * FROM t_message_offline WHERE id = #{id}
+    </select>
+
+    <select id="selectBySession" resultMap="MessageOfflineResultMap">
+        SELECT * FROM t_message_offline
+        WHERE session_id = #{sessionId}
+        <if test="status != null">AND status = #{status}</if>
+        ORDER BY create_time ASC
+    </select>
+
+</mapper>

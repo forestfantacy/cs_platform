@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.QueueConfigDao">
+
+    <resultMap id="QueueConfigResultMap" type="tech.yummy.chatbot.domain.manual.entity.QueueConfig">
+        <id column="id" property="id" />
+        <result column="skill_group_id" property="skillGroupId" />
+        <result column="queue_strategy" property="queueStrategy" />
+        <result column="max_queue_size" property="maxQueueSize" />
+        <result column="max_wait_seconds" property="maxWaitSeconds" />
+        <result column="high_priority_threshold" property="highPriorityThreshold" />
+        <result column="vip_queue_enabled" property="vipQueueEnabled" />
+        <result column="description" property="description" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_queue_config (
+            skill_group_id, queue_strategy, max_queue_size, max_wait_seconds,
+            high_priority_threshold, vip_queue_enabled, description,
+            create_time, modify_time
+        ) VALUES (
+            #{skillGroupId}, #{queueStrategy}, #{maxQueueSize}, #{maxWaitSeconds},
+            #{highPriorityThreshold}, #{vipQueueEnabled}, #{description},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE t_queue_config
+        <set>
+            <if test="queueStrategy != null">queue_strategy = #{queueStrategy},</if>
+            <if test="maxQueueSize != null">max_queue_size = #{maxQueueSize},</if>
+            <if test="maxWaitSeconds != null">max_wait_seconds = #{maxWaitSeconds},</if>
+            <if test="highPriorityThreshold != null">high_priority_threshold = #{highPriorityThreshold},</if>
+            <if test="vipQueueEnabled != null">vip_queue_enabled = #{vipQueueEnabled},</if>
+            <if test="description != null">description = #{description},</if>
+            modify_time = NOW()
+        </set>
+        WHERE skill_group_id = #{skillGroupId}
+    </update>
+
+    <select id="selectBySkillGroupId" resultMap="QueueConfigResultMap">
+        SELECT * FROM t_queue_config WHERE skill_group_id = #{skillGroupId}
+    </select>
+
+    <select id="selectAll" resultMap="QueueConfigResultMap">
+        SELECT * FROM t_queue_config ORDER BY id DESC
+    </select>
+
+</mapper>

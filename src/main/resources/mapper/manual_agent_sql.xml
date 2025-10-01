@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.yummy.chatbot.dao.manual.AgentDao">
+
+    <resultMap id="AgentResultMap" type="tech.yummy.chatbot.domain.manual.entity.Agent">
+        <id column="id" property="id" />
+        <result column="agent_code" property="agentCode" />
+        <result column="user_id" property="userId" />
+        <result column="agent_name" property="agentName" />
+        <result column="nick_name" property="nickName" />
+        <result column="phone" property="phone" />
+        <result column="email" property="email" />
+        <result column="status" property="status" />
+        <result column="max_concurrent_session" property="maxConcurrentSession" />
+        <result column="last_online_time" property="lastOnlineTime" />
+        <result column="last_offline_time" property="lastOfflineTime" />
+        <result column="remark" property="remark" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_time" property="modifyTime" />
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_agent (
+            agent_code, user_id, agent_name, nick_name,
+            phone, email, status, max_concurrent_session,
+            last_online_time, last_offline_time, remark,
+            create_time, modify_time
+        ) VALUES (
+            #{agentCode}, #{userId}, #{agentName}, #{nickName},
+            #{phone}, #{email}, #{status}, #{maxConcurrentSession},
+            #{lastOnlineTime}, #{lastOfflineTime}, #{remark},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE t_agent
+        <set>
+            <if test="agentCode != null">agent_code = #{agentCode},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="maxConcurrentSession != null">max_concurrent_session = #{maxConcurrentSession},</if>
+            <if test="lastOnlineTime != null">last_online_time = #{lastOnlineTime},</if>
+            <if test="lastOfflineTime != null">last_offline_time = #{lastOfflineTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            modify_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM t_agent WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="AgentResultMap">
+        SELECT * FROM t_agent WHERE id = #{id}
+    </select>
+
+    <select id="selectByAgentCode" resultMap="AgentResultMap">
+        SELECT * FROM t_agent WHERE agent_code = #{agentCode}
+    </select>
+
+    <select id="selectByUserId" resultMap="AgentResultMap">
+        SELECT * FROM t_agent WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectByStatus" resultMap="AgentResultMap">
+        SELECT * FROM t_agent WHERE status = #{status}
+    </select>
+
+    <select id="selectAll" resultMap="AgentResultMap">
+        SELECT * FROM t_agent ORDER BY id DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE t_agent
+        SET status = #{status},
+            last_online_time = #{lastOnlineTime},
+            last_offline_time = #{lastOfflineTime},
+            modify_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>
