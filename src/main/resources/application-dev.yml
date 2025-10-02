@@ -61,6 +61,6 @@ mybatis:
 logging:
   level:
     root: INFO
-    com.platform: DEBUG
+    tech.yummy.chatbot: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"

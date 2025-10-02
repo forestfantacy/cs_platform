@@ -18,7 +18,7 @@ public class MqttProperties {
     private boolean enabled = false;
 
     /** MQTT broker url，例如 tcp://localhost:1883 */
-    private String brokerUrl;
+    private String brokerUrl = "tcp://post-cn-u1p4gin0n01.mqtt.aliyuncs.com:1883";
 
     /** ClientId 前缀 */
     private String clientIdPrefix = "chatbot-service";

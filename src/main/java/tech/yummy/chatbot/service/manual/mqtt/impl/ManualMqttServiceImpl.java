@@ -184,7 +184,7 @@ public class ManualMqttServiceImpl implements ManualMqttService, InitializingBea
         return new MqttStatus(properties.isEnabled(), isConnected(), client == null ? null : client.getClientId());
     }
 
-    private class ManualMqttSimpleCallback implements MqttCallbackExtended {
+    private static class ManualMqttSimpleCallback implements MqttCallbackExtended {
 
         @Override
         public void connectionLost(Throwable cause) {
